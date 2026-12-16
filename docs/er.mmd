@@ -1,0 +1,34 @@
+erDiagram
+ MODEL ||--o{ EVALUATION : receives
+ BENCHMARK ||--o{ EVALUATION : measures
+ MODEL ||--o{ API_TARIFF : has
+ MODEL {
+ bigint model_id PK
+ text model_code UK
+ text developer
+ date released_date
+ integer context_tokens
+ boolean has_open_weights
+ }
+ BENCHMARK {
+ bigint benchmark_id PK
+ text benchmark_code
+ text version
+ text category
+ text protocol
+ integer task_count
+ }
+ EVALUATION {
+ bigint evaluation_id PK
+ bigint model_id FK
+ bigint benchmark_id FK
+ numeric score_pct
+ date evaluated_date
+ }
+ API_TARIFF {
+ bigint api_tariff_id PK
+ bigint model_id FK
+ daterange valid_period
+ numeric input_usd
+ numeric output_usd
+ }

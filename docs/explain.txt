@@ -1,0 +1,775 @@
+Null выводится как: "[NULL]".
+=== SERVER AND TABLES ===
+ current_database |                                 version                                 | current_setting 
+------------------+-------------------------------------------------------------------------+-----------------
+ d.fesenko        | PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit | UTF8
+(1 строка)
+
+                Список таблиц
+  Схема   |   Им\xFF    |  Ти  |   Владелец   
+--------+------------+-----+----------
+ public | api_tariff | таблица | postgres
+ public | benchmark  | таблица | postgres
+ public | evaluation | таблица | postgres
+ public | model      | таблица | postgres
+(4 строки)
+
+                                Список индексов
+  Схема   |             Им\xFF             |  Ти   |   Владелец   |     Табли      
+--------+-------------------------------+------+----------+------------
+ public | ex_api_tariff_no_overlap      | индекс | postgres | api_tariff
+ public | ix_api_tariff_history         | индекс | postgres | api_tariff
+ public | ix_benchmark_category         | индекс | postgres | benchmark
+ public | ix_evaluation_model           | индекс | postgres | evaluation
+ public | ix_model_release              | индекс | postgres | model
+ public | pk_api_tariff                 | индекс | postgres | api_tariff
+ public | pk_benchmark                  | индекс | postgres | benchmark
+ public | pk_evaluation                 | индекс | postgres | evaluation
+ public | pk_model                      | индекс | postgres | model
+ public | uq_benchmark_version          | индекс | postgres | benchmark
+ public | uq_evaluation_benchmark_model | индекс | postgres | evaluation
+ public | uq_model_code                 | индекс | postgres | model
+(12 строк)
+
+ table_name | count 
+------------+-------
+ model      |    15
+ benchmark  |    15
+ evaluation |   145
+ api_tariff |    15
+(4 строки)
+
+DO
+=== CONSTRAINT TESTS ===
+BEGIN
+psql:check.sql:26: ЗАМЕЧАНИЕ:  UNIQUE OK
+psql:check.sql:26: ЗАМЕЧАНИЕ:  CHECK OK
+psql:check.sql:26: ЗАМЕЧАНИЕ:  FK OK
+psql:check.sql:26: ЗАМЕЧАНИЕ:  EXCLUDE OK
+DO
+ROLLBACK
+ANALYZE
+=== QUERY 01 ===
+  model_code  |   developer   | context_tokens 
+--------------+---------------+----------------
+ cedar-long   | Cedar Systems |         512000
+ aster-max    | Aster Labs    |         256000
+ birch-ultra  | Birch AI      |         256000
+ aster-pro    | Aster Labs    |         128000
+ birch-pro    | Birch AI      |         128000
+ delta-reason | Delta Compute |         128000
+(6 строк)
+
+DO
+=== QUERY 02 ===
+    model_code    |   developer   | released_date 
+------------------+---------------+---------------
+ delta-reason     | Delta Compute | 2025-11-03
+ elm-experimental | Elm Research  | 2025-11-03
+ cedar-long       | Cedar Systems | 2025-10-10
+ birch-ultra      | Birch AI      | 2025-09-10
+ aster-max        | Aster Labs    | 2025-07-12
+(5 строк)
+
+DO
+=== QUERY 03 ===
+   benchmark_code   | version | task_count 
+--------------------+---------+------------
+ code-repair        | 1.0     |        200
+ code-repair        | 2.0     |        300
+ dependency-upgrade | 1.0     |        100
+ python-functions   | 1.0     |        180
+ sql-compose        | 1.0     |        150
+(5 строк)
+
+DO
+=== QUERY 04 ===
+   developer   | open_model_count 
+---------------+------------------
+ Elm Research  |                3
+ Birch AI      |                2
+ Cedar Systems |                2
+ Delta Compute |                2
+ Aster Labs    |                1
+(5 строк)
+
+DO
+=== QUERY 05 ===
+  benchmark_code  | version | score_pct | evaluated_date 
+------------------+---------+-----------+----------------
+ citation-match   | 1.0     |     24.00 | 2025-12-01
+ code-repair      | 1.0     |     90.00 | 2025-12-01
+ constraint-plan  | 1.0     |     31.00 | 2025-12-01
+ entity-link      | 1.0     |     41.00 | 2025-12-01
+ fact-extract     | 1.0     |     48.00 | 2025-12-01
+ intent-route     | 1.0     |     65.00 | 2025-12-01
+ logic-grid       | 1.0     |     38.00 | 2025-12-01
+ numeric-word     | 1.0     |     72.00 | 2025-12-01
+ proof-check      | 1.0     |     55.00 | 2025-12-01
+ python-functions | 1.0     |     79.00 | 2025-12-01
+ sql-compose      | 1.0     |     62.00 | 2025-12-01
+(11 строк)
+
+DO
+=== QUERY 06 ===
+ starts_on  | ends_before | input_usd | output_usd 
+------------+-------------+-----------+------------
+ 2026-01-01 | [NULL]      |  1.000000 |   5.000000
+ 2025-08-01 | 2026-01-01  |  1.500000 |   6.000000
+(2 строки)
+
+DO
+=== QUERY 07 ===
+    model_code    | benchmark_count 
+------------------+-----------------
+ aster-max        |              11
+ aster-pro        |              11
+ birch-ultra      |              11
+ cedar-plus       |              11
+ delta-code       |              11
+ delta-reason     |              11
+ aster-mini       |              10
+ birch-lite       |              10
+ birch-pro        |              10
+ cedar-base       |              10
+ delta-small      |              10
+ elm-instruct     |              10
+ elm-tiny         |              10
+ cedar-long       |               9
+ elm-experimental |               0
+(15 строк)
+
+DO
+=== QUERY 08 ===
+ model_code  | score_pct 
+-------------+-----------
+ birch-ultra |     90.00
+ delta-code  |     90.00
+(2 строки)
+
+DO
+=== QUERY 09 ===
+ model_code | score_pct | cost_usd  
+------------+-----------+-----------
+ aster-pro  |     85.00 | 2.0000000
+(1 строка)
+
+DO
+=== QUERY 10 ===
+ model_code | score_pct | cost_usd  
+------------+-----------+-----------
+ elm-tiny   |      0.00 | 0.0000000
+ aster-mini |     70.00 | 0.4000000
+ aster-pro  |     85.00 | 2.0000000
+ cedar-plus |     85.00 | 2.0000000
+ aster-max  |     88.00 | 4.5000000
+ delta-code |     90.00 | 5.0000000
+(6 строк)
+
+DO
+=== PLANS BEFORE ADDITIONAL INDEXES ===
+BEGIN
+DROP INDEX
+=== BEFORE 01 ===
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ Sort  (cost=1.29..1.30 rows=7 width=27) (actual time=0.047..0.048 rows=6.00 loops=1)
+   Sort Key: context_tokens DESC, model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1
+   ->  Seq Scan on model  (cost=0.00..1.19 rows=7 width=27) (actual time=0.018..0.019 rows=6.00 loops=1)
+         Filter: (context_tokens >= 128000)
+         Rows Removed by Filter: 9
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 2.006 ms
+ Execution Time: 0.068 ms
+(12 строк)
+
+=== BEFORE 02 ===
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1.40..1.41 rows=5 width=35) (actual time=0.024..0.025 rows=5.00 loops=1)
+   Buffers: shared hit=1
+   ->  Sort  (cost=1.40..1.44 rows=15 width=35) (actual time=0.022..0.023 rows=5.00 loops=1)
+         Sort Key: released_date DESC, model_id
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=1
+         ->  Seq Scan on model  (cost=0.00..1.15 rows=15 width=35) (actual time=0.008..0.010 rows=15.00 loops=1)
+               Buffers: shared hit=1
+ Planning Time: 0.071 ms
+ Execution Time: 0.039 ms
+(10 строк)
+
+=== BEFORE 03 ===
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1.25..1.26 rows=5 width=21) (actual time=0.046..0.047 rows=5.00 loops=1)
+   Sort Key: benchmark_code, version
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1
+   ->  Seq Scan on benchmark  (cost=0.00..1.19 rows=5 width=21) (actual time=0.016..0.019 rows=5.00 loops=1)
+         Filter: (category = 'coding'::text)
+         Rows Removed by Filter: 10
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 1.574 ms
+ Execution Time: 0.063 ms
+(12 строк)
+
+=== BEFORE 04 ===
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1.31..1.32 rows=5 width=20) (actual time=0.034..0.034 rows=5.00 loops=1)
+   Sort Key: (count(*)) DESC, developer
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1
+   ->  HashAggregate  (cost=1.20..1.25 rows=5 width=20) (actual time=0.021..0.021 rows=5.00 loops=1)
+         Group Key: developer
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=1
+         ->  Seq Scan on model  (cost=0.00..1.15 rows=10 width=12) (actual time=0.009..0.010 rows=10.00 loops=1)
+               Filter: has_open_weights
+               Rows Removed by Filter: 5
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.091 ms
+ Execution Time: 0.059 ms
+(16 строк)
+
+=== BEFORE 05 ===
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6.68..6.71 rows=10 width=25) (actual time=0.138..0.141 rows=11.00 loops=1)
+   Sort Key: b.benchmark_code, b.version
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=4
+   ->  Hash Join  (cost=2.54..6.52 rows=10 width=25) (actual time=0.087..0.105 rows=11.00 loops=1)
+         Hash Cond: (e.benchmark_id = b.benchmark_id)
+         Buffers: shared hit=4
+         ->  Hash Join  (cost=1.20..5.14 rows=10 width=16) (actual time=0.047..0.062 rows=11.00 loops=1)
+               Hash Cond: (e.model_id = m.model_id)
+               Buffers: shared hit=3
+               ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=24) (actual time=0.011..0.023 rows=145.00 loops=1)
+                     Buffers: shared hit=2
+               ->  Hash  (cost=1.19..1.19 rows=1 width=8) (actual time=0.013..0.014 rows=1.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on model m  (cost=0.00..1.19 rows=1 width=8) (actual time=0.009..0.010 rows=1.00 loops=1)
+                           Filter: (model_code = 'delta-code'::text)
+                           Rows Removed by Filter: 14
+                           Buffers: shared hit=1
+         ->  Hash  (cost=1.15..1.15 rows=15 width=25) (actual time=0.031..0.031 rows=15.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on benchmark b  (cost=0.00..1.15 rows=15 width=25) (actual time=0.021..0.024 rows=15.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=21
+ Planning Time: 2.163 ms
+ Execution Time: 0.180 ms
+(28 строк)
+
+=== BEFORE 06 ===
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2.42..2.42 rows=1 width=17) (actual time=0.049..0.051 rows=2.00 loops=1)
+   Sort Key: (lower(t.valid_period)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=2
+   ->  Hash Join  (cost=1.20..2.41 rows=1 width=17) (actual time=0.036..0.042 rows=2.00 loops=1)
+         Hash Cond: (t.model_id = m.model_id)
+         Buffers: shared hit=2
+         ->  Seq Scan on api_tariff t  (cost=0.00..1.15 rows=15 width=27) (actual time=0.013..0.015 rows=15.00 loops=1)
+               Buffers: shared hit=1
+         ->  Hash  (cost=1.19..1.19 rows=1 width=8) (actual time=0.014..0.014 rows=1.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on model m  (cost=0.00..1.19 rows=1 width=8) (actual time=0.009..0.011 rows=1.00 loops=1)
+                     Filter: (model_code = 'aster-pro'::text)
+                     Rows Removed by Filter: 14
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 1.829 ms
+ Execution Time: 0.081 ms
+(20 строк)
+
+=== BEFORE 07 ===
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6.45..6.48 rows=15 width=19) (actual time=0.166..0.168 rows=15.00 loops=1)
+   Sort Key: (count(e.benchmark_id)) DESC, m.model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=3
+   ->  HashAggregate  (cost=6.00..6.15 rows=15 width=19) (actual time=0.128..0.132 rows=15.00 loops=1)
+         Group Key: m.model_code
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=3
+         ->  Hash Right Join  (cost=1.34..5.28 rows=145 width=19) (actual time=0.029..0.084 rows=146.00 loops=1)
+               Hash Cond: (e.model_id = m.model_id)
+               Buffers: shared hit=3
+               ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=16) (actual time=0.008..0.018 rows=145.00 loops=1)
+                     Buffers: shared hit=2
+               ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.016..0.017 rows=15.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.009..0.012 rows=15.00 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.201 ms
+ Execution Time: 0.206 ms
+(22 строки)
+
+=== BEFORE 08 ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=7.57..7.58 rows=1 width=15) (actual time=0.214..0.216 rows=2.00 loops=1)
+   Sort Key: ranked.model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=4
+   ->  Subquery Scan on ranked  (cost=7.01..7.56 rows=1 width=15) (actual time=0.099..0.107 rows=2.00 loops=1)
+         Filter: (ranked.place = 1)
+         Buffers: shared hit=4
+         ->  WindowAgg  (cost=7.01..7.33 rows=19 width=23) (actual time=0.098..0.105 rows=2.00 loops=1)
+               Window: w1 AS (ORDER BY e.score_pct ROWS UNBOUNDED PRECEDING)
+               Run Condition: (dense_rank() OVER w1 <= 1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=4
+               ->  Sort  (cost=6.99..7.04 rows=19 width=15) (actual time=0.089..0.091 rows=3.00 loops=1)
+                     Sort Key: e.score_pct DESC
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=4
+                     ->  Hash Join  (cost=2.59..6.59 rows=19 width=15) (actual time=0.070..0.078 rows=9.00 loops=1)
+                           Hash Cond: (e.model_id = m.model_id)
+                           Buffers: shared hit=4
+                           ->  Hash Join  (cost=1.25..5.19 rows=19 width=12) (actual time=0.049..0.054 rows=9.00 loops=1)
+                                 Hash Cond: (e.benchmark_id = b.benchmark_id)
+                                 Buffers: shared hit=3
+                                 ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=20) (actual time=0.007..0.017 rows=145.00 loops=1)
+                                       Buffers: shared hit=2
+                                 ->  Hash  (cost=1.23..1.23 rows=2 width=8) (actual time=0.012..0.013 rows=1.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on benchmark b  (cost=0.00..1.23 rows=2 width=8) (actual time=0.006..0.009 rows=1.00 loops=1)
+                                             Filter: ((benchmark_code = 'code-repair'::text) AND (version = '1.0'::text))
+                                             Rows Removed by Filter: 14
+                                             Buffers: shared hit=1
+                           ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.018..0.018 rows=15.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.011..0.013 rows=15.00 loops=1)
+                                       Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.350 ms
+ Execution Time: 0.263 ms
+(40 строк)
+
+=== BEFORE 09 ===
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8.14..8.14 rows=1 width=47) (actual time=0.198..0.203 rows=1.00 loops=1)
+   Buffers: shared hit=5
+   ->  Sort  (cost=8.14..8.15 rows=6 width=47) (actual time=0.196..0.201 rows=1.00 loops=1)
+         Sort Key: e.score_pct DESC, ((t.input_usd + (0.2 * t.output_usd))), m.model_code
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=5
+         ->  Hash Join  (cost=3.95..8.11 rows=6 width=47) (actual time=0.161..0.175 rows=5.00 loops=1)
+               Hash Cond: (e.model_id = m.model_id)
+               Buffers: shared hit=5
+               ->  Hash Join  (cost=2.61..6.72 rows=7 width=29) (actual time=0.112..0.122 rows=5.00 loops=1)
+                     Hash Cond: (e.model_id = t.model_id)
+                     Buffers: shared hit=4
+                     ->  Hash Join  (cost=1.25..5.19 rows=19 width=12) (actual time=0.068..0.073 rows=9.00 loops=1)
+                           Hash Cond: (e.benchmark_id = b.benchmark_id)
+                           Buffers: shared hit=3
+                           ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=20) (actual time=0.009..0.019 rows=145.00 loops=1)
+                                 Buffers: shared hit=2
+                           ->  Hash  (cost=1.23..1.23 rows=2 width=8) (actual time=0.023..0.023 rows=1.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on benchmark b  (cost=0.00..1.23 rows=2 width=8) (actual time=0.015..0.017 rows=1.00 loops=1)
+                                       Filter: ((benchmark_code = 'code-repair'::text) AND (version = '1.0'::text))
+                                       Rows Removed by Filter: 14
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=1.30..1.30 rows=5 width=17) (actual time=0.032..0.034 rows=9.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on api_tariff t  (cost=0.00..1.30 rows=5 width=17) (actual time=0.016..0.026 rows=9.00 loops=1)
+                                 Filter: ((valid_period @> '2026-02-01'::date) AND ((input_usd + (0.2 * output_usd)) <= '3'::numeric))
+                                 Rows Removed by Filter: 6
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.037..0.037 rows=15.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.026..0.029 rows=15.00 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 0.915 ms
+ Execution Time: 0.286 ms
+(40 строк)
+
+=== BEFORE 10 ===
+                                                                                              QUERY PLAN                                                                                               
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=19.77..19.77 rows=1 width=76) (actual time=0.209..0.212 rows=6.00 loops=1)
+   Sort Key: candidate.cost_usd, candidate.score_pct DESC, candidate.model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=5
+   CTE comparison
+     ->  Hash Join  (cost=3.96..8.36 rows=19 width=47) (actual time=0.134..0.147 rows=9.00 loops=1)
+           Hash Cond: (e.model_id = t.model_id)
+           Buffers: shared hit=5
+           ->  Hash Join  (cost=2.59..6.59 rows=19 width=31) (actual time=0.087..0.095 rows=9.00 loops=1)
+                 Hash Cond: (e.model_id = m.model_id)
+                 Buffers: shared hit=4
+                 ->  Hash Join  (cost=1.25..5.19 rows=19 width=12) (actual time=0.058..0.063 rows=9.00 loops=1)
+                       Hash Cond: (e.benchmark_id = b.benchmark_id)
+                       Buffers: shared hit=3
+                       ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=20) (actual time=0.009..0.020 rows=145.00 loops=1)
+                             Buffers: shared hit=2
+                       ->  Hash  (cost=1.23..1.23 rows=2 width=8) (actual time=0.013..0.013 rows=1.00 loops=1)
+                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                             Buffers: shared hit=1
+                             ->  Seq Scan on benchmark b  (cost=0.00..1.23 rows=2 width=8) (actual time=0.008..0.010 rows=1.00 loops=1)
+                                   Filter: ((benchmark_code = 'code-repair'::text) AND (version = '1.0'::text))
+                                   Rows Removed by Filter: 14
+                                   Buffers: shared hit=1
+                 ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.019..0.019 rows=15.00 loops=1)
+                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                       Buffers: shared hit=1
+                       ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.012..0.014 rows=15.00 loops=1)
+                             Buffers: shared hit=1
+           ->  Hash  (cost=1.19..1.19 rows=15 width=17) (actual time=0.032..0.032 rows=14.00 loops=1)
+                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                 Buffers: shared hit=1
+                 ->  Seq Scan on api_tariff t  (cost=0.00..1.19 rows=15 width=17) (actual time=0.020..0.025 rows=14.00 loops=1)
+                       Filter: (valid_period @> '2026-02-01'::date)
+                       Rows Removed by Filter: 1
+                       Buffers: shared hit=1
+   ->  Nested Loop Left Join  (cost=0.00..11.40 rows=1 width=76) (actual time=0.158..0.190 rows=6.00 loops=1)
+         Join Filter: ((better.cost_usd <= candidate.cost_usd) AND (better.score_pct >= candidate.score_pct) AND ((better.cost_usd < candidate.cost_usd) OR (better.score_pct > candidate.score_pct)))
+         Rows Removed by Join Filter: 75
+         Filter: (better.model_code IS NULL)
+         Rows Removed by Filter: 6
+         Buffers: shared hit=5
+         ->  CTE Scan on comparison candidate  (cost=0.00..0.38 rows=19 width=76) (actual time=0.136..0.137 rows=9.00 loops=1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=5
+         ->  CTE Scan on comparison better  (cost=0.00..0.38 rows=19 width=76) (actual time=0.000..0.003 rows=9.00 loops=9)
+               Storage: Memory  Maximum Storage: 17kB
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 0.685 ms
+ Execution Time: 0.326 ms
+(50 строк)
+
+ROLLBACK
+=== PLANS AFTER ADDITIONAL INDEXES ===
+=== AFTER 01 ===
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ Sort  (cost=1.29..1.30 rows=7 width=27) (actual time=0.032..0.032 rows=6.00 loops=1)
+   Sort Key: context_tokens DESC, model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1
+   ->  Seq Scan on model  (cost=0.00..1.19 rows=7 width=27) (actual time=0.012..0.015 rows=6.00 loops=1)
+         Filter: (context_tokens >= 128000)
+         Rows Removed by Filter: 9
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=20
+ Planning Time: 2.327 ms
+ Execution Time: 0.049 ms
+(12 строк)
+
+=== AFTER 02 ===
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1.40..1.41 rows=5 width=35) (actual time=0.032..0.034 rows=5.00 loops=1)
+   Buffers: shared hit=1
+   ->  Sort  (cost=1.40..1.44 rows=15 width=35) (actual time=0.032..0.033 rows=5.00 loops=1)
+         Sort Key: released_date DESC, model_id
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=1
+         ->  Seq Scan on model  (cost=0.00..1.15 rows=15 width=35) (actual time=0.013..0.017 rows=15.00 loops=1)
+               Buffers: shared hit=1
+ Planning Time: 0.096 ms
+ Execution Time: 0.056 ms
+(10 строк)
+
+=== AFTER 03 ===
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1.25..1.26 rows=5 width=21) (actual time=0.044..0.045 rows=5.00 loops=1)
+   Sort Key: benchmark_code, version
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1
+   ->  Seq Scan on benchmark  (cost=0.00..1.19 rows=5 width=21) (actual time=0.017..0.021 rows=5.00 loops=1)
+         Filter: (category = 'coding'::text)
+         Rows Removed by Filter: 10
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 2.453 ms
+ Execution Time: 0.065 ms
+(12 строк)
+
+=== AFTER 04 ===
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1.31..1.32 rows=5 width=20) (actual time=0.048..0.049 rows=5.00 loops=1)
+   Sort Key: (count(*)) DESC, developer
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1
+   ->  HashAggregate  (cost=1.20..1.25 rows=5 width=20) (actual time=0.029..0.030 rows=5.00 loops=1)
+         Group Key: developer
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=1
+         ->  Seq Scan on model  (cost=0.00..1.15 rows=10 width=12) (actual time=0.012..0.015 rows=10.00 loops=1)
+               Filter: has_open_weights
+               Rows Removed by Filter: 5
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.141 ms
+ Execution Time: 0.084 ms
+(16 строк)
+
+=== AFTER 05 ===
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6.68..6.71 rows=10 width=25) (actual time=0.171..0.174 rows=11.00 loops=1)
+   Sort Key: b.benchmark_code, b.version
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=4
+   ->  Hash Join  (cost=2.54..6.52 rows=10 width=25) (actual time=0.120..0.137 rows=11.00 loops=1)
+         Hash Cond: (e.benchmark_id = b.benchmark_id)
+         Buffers: shared hit=4
+         ->  Hash Join  (cost=1.20..5.14 rows=10 width=16) (actual time=0.058..0.072 rows=11.00 loops=1)
+               Hash Cond: (e.model_id = m.model_id)
+               Buffers: shared hit=3
+               ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=24) (actual time=0.013..0.024 rows=145.00 loops=1)
+                     Buffers: shared hit=2
+               ->  Hash  (cost=1.19..1.19 rows=1 width=8) (actual time=0.016..0.016 rows=1.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on model m  (cost=0.00..1.19 rows=1 width=8) (actual time=0.012..0.013 rows=1.00 loops=1)
+                           Filter: (model_code = 'delta-code'::text)
+                           Rows Removed by Filter: 14
+                           Buffers: shared hit=1
+         ->  Hash  (cost=1.15..1.15 rows=15 width=25) (actual time=0.053..0.053 rows=15.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on benchmark b  (cost=0.00..1.15 rows=15 width=25) (actual time=0.015..0.018 rows=15.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=36
+ Planning Time: 2.572 ms
+ Execution Time: 0.225 ms
+(28 строк)
+
+=== AFTER 06 ===
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2.42..2.42 rows=1 width=17) (actual time=0.044..0.045 rows=2.00 loops=1)
+   Sort Key: (lower(t.valid_period)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=2
+   ->  Hash Join  (cost=1.20..2.41 rows=1 width=17) (actual time=0.033..0.038 rows=2.00 loops=1)
+         Hash Cond: (t.model_id = m.model_id)
+         Buffers: shared hit=2
+         ->  Seq Scan on api_tariff t  (cost=0.00..1.15 rows=15 width=27) (actual time=0.011..0.013 rows=15.00 loops=1)
+               Buffers: shared hit=1
+         ->  Hash  (cost=1.19..1.19 rows=1 width=8) (actual time=0.012..0.013 rows=1.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on model m  (cost=0.00..1.19 rows=1 width=8) (actual time=0.009..0.010 rows=1.00 loops=1)
+                     Filter: (model_code = 'aster-pro'::text)
+                     Rows Removed by Filter: 14
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=31
+ Planning Time: 1.980 ms
+ Execution Time: 0.075 ms
+(20 строк)
+
+=== AFTER 07 ===
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=6.45..6.48 rows=15 width=19) (actual time=0.205..0.209 rows=15.00 loops=1)
+   Sort Key: (count(e.benchmark_id)) DESC, m.model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=3
+   ->  HashAggregate  (cost=6.00..6.15 rows=15 width=19) (actual time=0.169..0.174 rows=15.00 loops=1)
+         Group Key: m.model_code
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=3
+         ->  Hash Right Join  (cost=1.34..5.28 rows=145 width=19) (actual time=0.071..0.125 rows=146.00 loops=1)
+               Hash Cond: (e.model_id = m.model_id)
+               Buffers: shared hit=3
+               ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=16) (actual time=0.013..0.024 rows=145.00 loops=1)
+                     Buffers: shared hit=2
+               ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.052..0.053 rows=15.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.040..0.043 rows=15.00 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.229 ms
+ Execution Time: 0.255 ms
+(22 строки)
+
+=== AFTER 08 ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=7.57..7.58 rows=1 width=15) (actual time=0.147..0.152 rows=2.00 loops=1)
+   Sort Key: ranked.model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=4
+   ->  Subquery Scan on ranked  (cost=7.01..7.56 rows=1 width=15) (actual time=0.126..0.137 rows=2.00 loops=1)
+         Filter: (ranked.place = 1)
+         Buffers: shared hit=4
+         ->  WindowAgg  (cost=7.01..7.33 rows=19 width=23) (actual time=0.125..0.135 rows=2.00 loops=1)
+               Window: w1 AS (ORDER BY e.score_pct ROWS UNBOUNDED PRECEDING)
+               Run Condition: (dense_rank() OVER w1 <= 1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=4
+               ->  Sort  (cost=6.99..7.04 rows=19 width=15) (actual time=0.105..0.108 rows=3.00 loops=1)
+                     Sort Key: e.score_pct DESC
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=4
+                     ->  Hash Join  (cost=2.59..6.59 rows=19 width=15) (actual time=0.079..0.087 rows=9.00 loops=1)
+                           Hash Cond: (e.model_id = m.model_id)
+                           Buffers: shared hit=4
+                           ->  Hash Join  (cost=1.25..5.19 rows=19 width=12) (actual time=0.053..0.058 rows=9.00 loops=1)
+                                 Hash Cond: (e.benchmark_id = b.benchmark_id)
+                                 Buffers: shared hit=3
+                                 ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=20) (actual time=0.009..0.019 rows=145.00 loops=1)
+                                       Buffers: shared hit=2
+                                 ->  Hash  (cost=1.23..1.23 rows=2 width=8) (actual time=0.011..0.012 rows=1.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on benchmark b  (cost=0.00..1.23 rows=2 width=8) (actual time=0.006..0.008 rows=1.00 loops=1)
+                                             Filter: ((benchmark_code = 'code-repair'::text) AND (version = '1.0'::text))
+                                             Rows Removed by Filter: 14
+                                             Buffers: shared hit=1
+                           ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.023..0.023 rows=15.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.012..0.015 rows=15.00 loops=1)
+                                       Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.463 ms
+ Execution Time: 0.199 ms
+(40 строк)
+
+=== AFTER 09 ===
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8.14..8.14 rows=1 width=47) (actual time=0.198..0.204 rows=1.00 loops=1)
+   Buffers: shared hit=5
+   ->  Sort  (cost=8.14..8.15 rows=6 width=47) (actual time=0.196..0.202 rows=1.00 loops=1)
+         Sort Key: e.score_pct DESC, ((t.input_usd + (0.2 * t.output_usd))), m.model_code
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=5
+         ->  Hash Join  (cost=3.95..8.11 rows=6 width=47) (actual time=0.162..0.181 rows=5.00 loops=1)
+               Hash Cond: (e.model_id = m.model_id)
+               Buffers: shared hit=5
+               ->  Hash Join  (cost=2.61..6.72 rows=7 width=29) (actual time=0.124..0.140 rows=5.00 loops=1)
+                     Hash Cond: (e.model_id = t.model_id)
+                     Buffers: shared hit=4
+                     ->  Hash Join  (cost=1.25..5.19 rows=19 width=12) (actual time=0.077..0.085 rows=9.00 loops=1)
+                           Hash Cond: (e.benchmark_id = b.benchmark_id)
+                           Buffers: shared hit=3
+                           ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=20) (actual time=0.009..0.024 rows=145.00 loops=1)
+                                 Buffers: shared hit=2
+                           ->  Hash  (cost=1.23..1.23 rows=2 width=8) (actual time=0.025..0.025 rows=1.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on benchmark b  (cost=0.00..1.23 rows=2 width=8) (actual time=0.015..0.018 rows=1.00 loops=1)
+                                       Filter: ((benchmark_code = 'code-repair'::text) AND (version = '1.0'::text))
+                                       Rows Removed by Filter: 14
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=1.30..1.30 rows=5 width=17) (actual time=0.035..0.038 rows=9.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on api_tariff t  (cost=0.00..1.30 rows=5 width=17) (actual time=0.014..0.028 rows=9.00 loops=1)
+                                 Filter: ((valid_period @> '2026-02-01'::date) AND ((input_usd + (0.2 * output_usd)) <= '3'::numeric))
+                                 Rows Removed by Filter: 6
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.027..0.027 rows=15.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.017..0.020 rows=15.00 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=20
+ Planning Time: 1.237 ms
+ Execution Time: 0.267 ms
+(40 строк)
+
+=== AFTER 10 ===
+                                                                                              QUERY PLAN                                                                                               
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=19.77..19.77 rows=1 width=76) (actual time=0.203..0.206 rows=6.00 loops=1)
+   Sort Key: candidate.cost_usd, candidate.score_pct DESC, candidate.model_code
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=5
+   CTE comparison
+     ->  Hash Join  (cost=3.96..8.36 rows=19 width=47) (actual time=0.130..0.143 rows=9.00 loops=1)
+           Hash Cond: (e.model_id = t.model_id)
+           Buffers: shared hit=5
+           ->  Hash Join  (cost=2.59..6.59 rows=19 width=31) (actual time=0.083..0.091 rows=9.00 loops=1)
+                 Hash Cond: (e.model_id = m.model_id)
+                 Buffers: shared hit=4
+                 ->  Hash Join  (cost=1.25..5.19 rows=19 width=12) (actual time=0.055..0.059 rows=9.00 loops=1)
+                       Hash Cond: (e.benchmark_id = b.benchmark_id)
+                       Buffers: shared hit=3
+                       ->  Seq Scan on evaluation e  (cost=0.00..3.45 rows=145 width=20) (actual time=0.008..0.017 rows=145.00 loops=1)
+                             Buffers: shared hit=2
+                       ->  Hash  (cost=1.23..1.23 rows=2 width=8) (actual time=0.012..0.012 rows=1.00 loops=1)
+                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                             Buffers: shared hit=1
+                             ->  Seq Scan on benchmark b  (cost=0.00..1.23 rows=2 width=8) (actual time=0.007..0.009 rows=1.00 loops=1)
+                                   Filter: ((benchmark_code = 'code-repair'::text) AND (version = '1.0'::text))
+                                   Rows Removed by Filter: 14
+                                   Buffers: shared hit=1
+                 ->  Hash  (cost=1.15..1.15 rows=15 width=19) (actual time=0.018..0.018 rows=15.00 loops=1)
+                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                       Buffers: shared hit=1
+                       ->  Seq Scan on model m  (cost=0.00..1.15 rows=15 width=19) (actual time=0.011..0.013 rows=15.00 loops=1)
+                             Buffers: shared hit=1
+           ->  Hash  (cost=1.19..1.19 rows=15 width=17) (actual time=0.034..0.034 rows=14.00 loops=1)
+                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                 Buffers: shared hit=1
+                 ->  Seq Scan on api_tariff t  (cost=0.00..1.19 rows=15 width=17) (actual time=0.022..0.026 rows=14.00 loops=1)
+                       Filter: (valid_period @> '2026-02-01'::date)
+                       Rows Removed by Filter: 1
+                       Buffers: shared hit=1
+   ->  Nested Loop Left Join  (cost=0.00..11.40 rows=1 width=76) (actual time=0.154..0.184 rows=6.00 loops=1)
+         Join Filter: ((better.cost_usd <= candidate.cost_usd) AND (better.score_pct >= candidate.score_pct) AND ((better.cost_usd < candidate.cost_usd) OR (better.score_pct > candidate.score_pct)))
+         Rows Removed by Join Filter: 75
+         Filter: (better.model_code IS NULL)
+         Rows Removed by Filter: 6
+         Buffers: shared hit=5
+         ->  CTE Scan on comparison candidate  (cost=0.00..0.38 rows=19 width=76) (actual time=0.133..0.134 rows=9.00 loops=1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=5
+         ->  CTE Scan on comparison better  (cost=0.00..0.38 rows=19 width=76) (actual time=0.000..0.002 rows=9.00 loops=9)
+               Storage: Memory  Maximum Storage: 17kB
+ Planning:
+   Buffers: shared hit=20
+ Planning Time: 0.742 ms
+ Execution Time: 0.318 ms
+(50 строк)
+
+=== ALL CHECKS PASSED ===
